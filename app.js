@@ -101,7 +101,7 @@ function generateAtsKeywords(stateObj, targetRole) {
   ].join(' ');
 }
 
-function hasActiveVipPlan() { return verifiedLicense?.status === 'paid'; }
+function hasActiveVipPlan() { return ['paid', 'active'].includes(verifiedLicense?.status); }
 
 let state = loadInitialState();
 let activeTab = 'pessoal';
@@ -1065,7 +1065,7 @@ async function verifyLicense(id, token) {
     headers: { Authorization: 'Bearer ' + token }
   });
   const data = await response.json();
-  if (!response.ok || data.order?.status !== 'paid') {
+  if (!response.ok || !['paid', 'active'].includes(data.order?.status)) {
     throw new Error(data.error || 'Pagamento ainda não confirmado.');
   }
   verifiedLicense = data.order;

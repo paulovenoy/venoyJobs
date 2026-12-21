@@ -38,6 +38,11 @@ export default {
       if (path.startsWith('/api/payment-status/') && request.method === 'GET') {
         const id = path.split('/').pop();
         const token = request.headers.get('Authorization')?.replace(/^Bearer /, '');
+        const grant = await env.DB.prepare('SELECT id, token, plan_id FROM manual_licenses WHERE id = ? AND token = ? AND active = 1').bind(id, token || '').first();
+        if (grant) return json({ ok: true, order: {
+          id: grant.id, token: grant.token, status: 'active', vip: true,
+          planName: PLANS[grant.plan_id].name
+        } });
         const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ? AND token = ?').bind(id, token || '').first();
         if (!order) return json({ ok: false, error: 'Código de acesso inválido.' }, 404);
         if (Date.now() - order.checked_at > 10000) {
