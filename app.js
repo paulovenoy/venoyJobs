@@ -1,6 +1,8 @@
 import { createDefaultTemplate, createBlankTemplate } from './template-data.js';
 import { extractTextFromFile, parseResumeText } from './parser.js';
 
+const API_BASE = 'https://venoyjobs-api.venoystudio.workers.dev';
+let verifiedLicense = null;
 const STORAGE_KEY = 'vjobs_resume_state_v2';
 const PLAN_STORAGE_KEY = 'vjobs_active_plan_v1';
 
@@ -28,7 +30,7 @@ const TEMPLATES_CATALOG = [
   { id: 'vip-medical', name: 'Saúde & Acadêmico', desc: 'Formal para pesquisa/clínica', vip: true }
 ];
 
-TEMPLATES_CATALOG.splice(0, TEMPLATES_CATALOG.length, ...TEMPLATES_CATALOG.filter(template => !template.vip));
+
 const DECOR_ELEMENTS = [
   { id: 'orbs', label: 'Esferas' },
   { id: 'waves', label: 'Ondas SVG' },
@@ -99,14 +101,7 @@ function generateAtsKeywords(stateObj, targetRole) {
   ].join(' ');
 }
 
-function hasActiveVipPlan() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PLAN_STORAGE_KEY) || 'null');
-    return Boolean(saved && (saved.vip || saved.status === 'paid' || saved.planName));
-  } catch {
-    return false;
-  }
-}
+function hasActiveVipPlan() { return verifiedLicense?.status === 'paid'; }
 
 let state = loadInitialState();
 let activeTab = 'pessoal';
@@ -175,7 +170,7 @@ function persistState() {
 
 function refreshPlanBadge() {
   try {
-    const savedPlan = JSON.parse(localStorage.getItem(PLAN_STORAGE_KEY) || 'null');
+    const savedPlan = verifiedLicense;
     if (savedPlan && savedPlan.planName) {
       planBadgeText.textContent = `${savedPlan.planName} ✓`;
       btnOpenPlans.classList.add('active-plan');
@@ -365,7 +360,7 @@ function renderResume() {
       : '';
 
   const verifiedBadgeHtml = hasActiveVipPlan()
-    ? `<span class="cv-verified-badge" title="Perfil Verificado VIP venoyJobs" aria-label="Verificado VIP">
+    ? `<span class="cv-verified-badge" title="Assinante VIP venoyJobs" aria-label="Verificado VIP">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M12 2L14.9 4.1L18.5 3.9L19.4 7.4L22.2 9.6L20.9 13L22.2 16.4L19.4 18.6L18.5 22.1L14.9 21.9L12 24L9.1 21.9L5.5 22.1L4.6 18.6L1.8 16.4L3.1 13L1.8 9.6L4.6 7.4L5.5 3.9L9.1 4.1L12 2Z" fill="#0052FF"/>
           <path d="M8.5 13L10.8 15.3L15.8 10.3" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -614,7 +609,7 @@ function renderEditor() {
     const presets = ['#0052ff', '#6d67d4', '#0f766e', '#1e293b', '#be123c', '#b45309'];
     editorBody.innerHTML = `
       <div class="gallery-tools" role="group" aria-label="Filtrar modelos">
-        ${[['all', 'Modelos disponíveis']].map(([id, label]) =>
+        ${[['all', 'Todos'], ['free', 'Gratuitos'], ['vip', 'VIP']].map(([id, label]) =>
           `<button type="button" data-gallery-filter="${id}" aria-pressed="${galleryFilter === id}">${label}</button>`
         ).join('')}
       </div>
@@ -995,7 +990,7 @@ passwordForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   passwordError.classList.add('hidden');
   try {
-    const resp = await fetch('/api/unlock-template', {
+    const resp = await fetch(API_BASE + '/api/unlock-template', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: privatePasswordInput.value })
@@ -1055,37 +1050,50 @@ document.getElementById('btnPrintPdf').addEventListener('click', () => {
   window.print();
 });
 
-// Recuperação de licença vitalícia por e-mail (salva no servidor data/vjobs-db.json)
-document.getElementById('btnRecoverLicense')?.addEventListener('click', async () => {
-  const email = document.getElementById('recoverEmailInput').value.trim();
-  if (!email) {
-    showToast('Digite o e-mail usado na compra.');
-    return;
+function getCheckoutIdentity(planId) {
+  let pending;
+  try { pending = JSON.parse(localStorage.getItem('venoyjobs_checkout')); } catch {}
+  if (!pending || pending.planId !== planId) {
+    pending = { planId, orderId: crypto.randomUUID(), token: crypto.randomUUID() };
+    localStorage.setItem('venoyjobs_checkout', JSON.stringify(pending));
   }
+  return pending;
+}
+
+async function verifyLicense(id, token) {
+  const response = await fetch(API_BASE + '/api/payment-status/' + encodeURIComponent(id), {
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  const data = await response.json();
+  if (!response.ok || data.order?.status !== 'paid') {
+    throw new Error(data.error || 'Pagamento ainda não confirmado.');
+  }
+  verifiedLicense = data.order;
+  localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(data.order));
+  refreshPlanBadge();
+  renderEditor();
+  renderResume();
+}
+
+document.getElementById('btnRecoverLicense').addEventListener('click', async () => {
+  const [id, token] = document.getElementById('recoverEmailInput').value.trim().split('.');
   try {
-    const resp = await fetch('/api/license/recover', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
-    });
-    const data = await resp.json();
-    if (!resp.ok || !data.ok) {
-      showToast(data.error || 'Licença não encontrada.');
-      return;
-    }
-    localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(data.license));
-    refreshPlanBadge();
-    renderEditor();
-    renderResume();
+    if (!id || !token) throw new Error('Informe o código de acesso recebido na compra.');
+    await verifyLicense(id, token);
     closePlansModal();
-    showToast(`Acesso restaurado! ${data.license.planName} ativo.`);
-  } catch {
-    showToast('Erro de conexão ao verificar licença.');
-  }
+    showToast('Acesso VIP recuperado!');
+  } catch (error) { showToast(error.message); }
 });
 
+async function restoreLicense() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAN_STORAGE_KEY) || localStorage.getItem('venoyjobs_pending_order') || 'null');
+    if (saved?.id && saved?.token) await verifyLicense(saved.id, saved.token);
+  } catch { verifiedLicense = null; }
+}
+
 // ==================== PLANOS VITALÍCIOS & ATENAS PAY ====================
-function openPlansModal() { showToast('Esta edição oferece modelos gratuitos e exportação em PDF.'); return;
+function openPlansModal() {
   plansGridStep.classList.remove('hidden');
   checkoutStep.classList.add('hidden');
   plansModal.classList.remove('hidden');
@@ -1146,10 +1154,11 @@ document.getElementById('btnGeneratePix').addEventListener('click', async () => 
   btn.textContent = 'Gerando PIX...';
 
   try {
-    const resp = await fetch('/api/checkout', {
+    const resp = await fetch(API_BASE + '/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        ...getCheckoutIdentity(selectedPlanId),
         planId: selectedPlanId,
         customerName,
         customerEmail,
@@ -1165,12 +1174,14 @@ document.getElementById('btnGeneratePix').addEventListener('click', async () => 
     }
 
     const order = data.order;
+    localStorage.setItem('venoyjobs_pending_order', JSON.stringify(order));
     pixResultCol.innerHTML = `
-      ${order.qrImage ? `<img src="${order.qrImage}" alt="QR Code PIX" class="pix-qr-img" />` : ''}
+      ${/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(order.qrImage || '') ? `<img src="${order.qrImage}" alt="QR Code PIX" class="pix-qr-img" />` : ''}
       <div class="pix-copy-row">
         <input type="text" id="pixCopyInput" readonly value="${escapeHtml(order.pixCode || 'Código PIX indisponível')}" />
         <button type="button" id="btnCopyPix" class="btn-mini">Copiar</button>
       </div>
+      <p>Guarde seu código para recuperar o acesso em outro dispositivo.</p><input aria-label="Código de acesso" readonly value="${escapeHtml(order.id + '.' + order.token)}" />
       <div id="pixLiveStatus" class="status-waiting">Aguardando pagamento automático...</div>
     `;
 
@@ -1184,11 +1195,12 @@ document.getElementById('btnGeneratePix').addEventListener('click', async () => 
     if (paymentPollTimer) clearInterval(paymentPollTimer);
     paymentPollTimer = setInterval(async () => {
       try {
-        const stResp = await fetch(`/api/payment-status/${encodeURIComponent(order.id)}`);
+        const stResp = await fetch(API_BASE + `/api/payment-status/${encodeURIComponent(order.id)}`, { headers: { Authorization: 'Bearer ' + order.token } });
         const stData = await stResp.json();
         if (stData.ok && stData.order?.status === 'paid') {
           clearInterval(paymentPollTimer);
           paymentPollTimer = null;
+          verifiedLicense = stData.order;
           localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(stData.order));
           refreshPlanBadge();
           renderEditor();
@@ -1385,3 +1397,5 @@ document.getElementById('btnApplyImport').addEventListener('click', () => {
 refreshPlanBadge();
 renderEditor();
 renderResume();
+
+restoreLicense();

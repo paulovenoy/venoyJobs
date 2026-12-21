@@ -1,0 +1,8 @@
+{
+  "name": "venoyjobs-api",
+  "main": "backend/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "account_id": "3fe503607e01d985b78d75a6637b025d",
+  "workers_dev": true,
+  "d1_databases": [{"binding":"DB","database_name":"venoyjobs","database_id":"f41ce3a7-081d-4177-a368-8b6c129357fa"}]
+}

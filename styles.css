@@ -2135,7 +2135,7 @@ html, body {
   .tab-btn svg { width: 13px; height: 13px; }
 }
 /* GitHub Pages edition */
-#btnOpenPlans, #btnUnlockPrivate, [data-mobile-nav="plans"], .ats-vip-box { display: none !important; }
+
 .editor-intro { margin: 7px 0 0; color: #64748b; font-size: .82rem; line-height: 1.6; }
 .editor-heading h1 { font-size: 1.35rem; letter-spacing: -.035em; }
 .brand-name { letter-spacing: -.04em; }

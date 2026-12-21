@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS orders (
+ id TEXT PRIMARY KEY,
+ token TEXT NOT NULL,
+ plan_id TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'pending',
+ created_at INTEGER NOT NULL,
+ checked_at INTEGER NOT NULL DEFAULT 0
+);

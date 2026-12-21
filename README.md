@@ -1,2 +1,2 @@
 # venoyJobs
-Editor de currículos com modelos gratuitos, importação e exportação em PDF. Hospedado no GitHub Pages. Dados do currículo salvos no navegador. A edição pública utiliza os arquivos estáticos e não inclui pagamentos, licenças ou modelo privado do servidor.
+Editor de currículos no GitHub Pages com API em Cloudflare Workers e pedidos no D1. A API requer o segredo ATENAS_API_KEY. Os modelos VIP e o selo de assinante são liberados após consulta do pagamento na Atenas Pay. Recuperação de acesso por código do pedido. Modelo privado original indisponível. Pagamentos reais aguardam configuração e validação.
