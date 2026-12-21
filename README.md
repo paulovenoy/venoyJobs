@@ -1,0 +1,2 @@
+# venoyJobs
+Editor de currículos com modelos gratuitos, importação e exportação em PDF. Hospedado no GitHub Pages. Dados do currículo salvos no navegador. A edição pública utiliza os arquivos estáticos e não inclui pagamentos, licenças ou modelo privado do servidor.
