@@ -1053,8 +1053,8 @@ document.getElementById('btnPrintPdf').addEventListener('click', () => {
 function getCheckoutIdentity(planId) {
   let pending;
   try { pending = JSON.parse(localStorage.getItem('venoyjobs_checkout')); } catch {}
-  if (!pending || pending.planId !== planId) {
-    pending = { planId, orderId: crypto.randomUUID(), token: crypto.randomUUID() };
+  if (!pending || pending.planId !== planId || Date.now() - (pending.createdAt || 0) > 1800000) {
+    pending = { planId, orderId: crypto.randomUUID(), token: crypto.randomUUID(), createdAt: Date.now() };
     localStorage.setItem('venoyjobs_checkout', JSON.stringify(pending));
   }
   return pending;
@@ -1197,9 +1197,15 @@ document.getElementById('btnGeneratePix').addEventListener('click', async () => 
       try {
         const stResp = await fetch(API_BASE + `/api/payment-status/${encodeURIComponent(order.id)}`, { headers: { Authorization: 'Bearer ' + order.token } });
         const stData = await stResp.json();
+        if (stData.ok && ['expired', 'cancelled'].includes(stData.order?.status)) {
+          clearInterval(paymentPollTimer); paymentPollTimer = null;
+          localStorage.removeItem('venoyjobs_checkout');
+          document.getElementById('pixLiveStatus').textContent = 'Pix expirado ou cancelado. Gere uma nova cobrança.';
+        }
         if (stData.ok && stData.order?.status === 'paid') {
           clearInterval(paymentPollTimer);
           paymentPollTimer = null;
+          localStorage.removeItem('venoyjobs_checkout');
           verifiedLicense = stData.order;
           localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(stData.order));
           refreshPlanBadge();
