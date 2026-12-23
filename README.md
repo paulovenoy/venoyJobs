@@ -1,27 +1,18 @@
 <div align="center">
 
-# 💙 venoyJobs
-### Currículos profissionais, do primeiro rascunho ao PDF.
+# venoyJobs
 
-Editor visual com prévia A4, importação de documentos e modelos para diferentes trajetórias profissionais.
+Escreva de um lado e veja quanto espaço ainda sobra na folha A4 do outro.
 
-[**Abrir o venoyJobs ↗**](https://paulovenoy.github.io/venoyJobs/)
+[**Montar meu currículo ↗**](https://paulovenoy.github.io/venoyJobs/) · [Modelos](#modelos) · [Executar localmente](#executar-localmente)
 
-<img src="preview/desktop.png" alt="Editor venoyJobs com dados pessoais e prévia A4" width="100%" />
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white&labelColor=0B0F17)
-![CSS](https://img.shields.io/badge/CSS-1572B6?style=for-the-badge&logo=css&logoColor=white&labelColor=0B0F17)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black&labelColor=0B0F17)
-![Cloudflare](https://img.shields.io/badge/Workers_%2B_D1-F38020?style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=0B0F17)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-0052FF?style=for-the-badge&logo=github&logoColor=white&labelColor=0B0F17)
+<img src="preview/desktop.png" alt="Editor de currículo com prévia A4" width="850" />
 
 </div>
 
----
+## Do arquivo antigo ao PDF
 
-## ✨ A experiência
-
-O **venoyJobs** reúne conteúdo e apresentação em uma mesma tela. Preencha sua experiência, ajuste o visual e acompanhe a composição do currículo enquanto edita. O projeto combina a identidade azul da Venoy Studio com as fontes Outfit e Plus Jakarta Sans.
+Já tem um currículo? Importe o arquivo e confira primeiro nomes, datas e quebras de linha, especialmente se o texto veio de uma foto. Guarde uma cópia em JSON antes de adaptar o conteúdo para outra vaga. Assim você pode voltar à versão anterior mesmo em outro navegador.
 
 | Recurso | O que você pode fazer |
 | --- | --- |
@@ -34,7 +25,7 @@ O **venoyJobs** reúne conteúdo e apresentação em uma mesma tela. Preencha su
 | Salvamento local | Retomar o trabalho no mesmo navegador |
 | Planos VIP | Acessar modelos adicionais e selo de assinante com licença ativa |
 
-## 🎨 Modelos
+## Modelos
 
 **Gratuitos** — Atlas, Gazeta, Linha, Terracota, Executivo Azul, Editorial e Moderno Compacto.
 
@@ -42,7 +33,9 @@ O **venoyJobs** reúne conteúdo e apresentação em uma mesma tela. Preencha su
 
 A galeria permite comparar os estilos e visualizar modelos VIP. A exportação dos modelos VIP depende de uma licença ativa.
 
-## 💎 Planos e Pix
+## Planos e Pix
+
+> A liberação automática após um pagamento real ainda aguarda validação de ponta a ponta.
 
 <img src="preview/planos.png" alt="Tela de planos vitalícios do venoyJobs" width="100%" />
 
@@ -57,7 +50,7 @@ Os preços são definidos no servidor. Na implementação atual, os quatro plano
 
 **Recuperação de acesso** — guarde o código apresentado na compra. Ele permite recuperar a licença pelo botão **Recuperar Acesso** na tela de planos.
 
-## 🚀 Como usar
+## Como usar
 
 1. Abra o site e escolha entre preencher o modelo, começar em branco ou importar um documento.
 2. Revise os dados e organize as seções do currículo.
@@ -67,7 +60,7 @@ Os preços são definidos no servidor. Na implementação atual, os quatro plano
 
 O currículo fica salvo no armazenamento local do navegador. Exportar um backup permite levá-lo para outro dispositivo. Revise o texto extraído por OCR antes de usar o documento final.
 
-## 🧩 Arquitetura
+## Arquitetura
 
 | Camada | Implementação |
 | --- | --- |
@@ -80,7 +73,7 @@ O currículo fica salvo no armazenamento local do navegador. Exportar um backup 
 
 O navegador chama a API no Cloudflare Worker. O Worker registra pedidos no D1 e consulta a Atenas Pay para verificar pagamentos. O conteúdo do currículo permanece no navegador.
 
-## 📂 Organização
+## Organização
 
     venoyJobs/
     ├── index.html             Interface e diálogos
@@ -96,7 +89,7 @@ O navegador chama a API no Cloudflare Worker. O Worker registra pedidos no D1 e 
     ├── preview/               Capturas reais da interface
     └── wrangler.json          Configuração do Worker e do D1
 
-## 💻 Executar localmente
+## Executar localmente
 
 Com Git e Python instalados, execute os comandos abaixo.
 
@@ -123,7 +116,7 @@ Atualize **API_BASE** em **app.js** com a URL do Worker e a constante **origin**
 
 Os arquivos de ambiente e a pasta de trabalho do Wrangler estão no .gitignore. Cada licença utiliza um código privado de acesso.
 
-## 📌 Estado do projeto
+## Estado do projeto
 
 - Editor, galeria, importação, exportação e infraestrutura publicados.
 - Geração de Pix e QR Code testada na integração publicada.
@@ -134,6 +127,5 @@ Os arquivos de ambiente e a pasta de trabalho do Wrangler estão no .gitignore. 
 ---
 
 <div align="center">
-<sub>Desenvolvido com 💙 por <a href="https://github.com/paulovenoy"><b>Paulo Venoy</b></a> · Venoy Studio</sub>
+<sub>Por <a href="https://github.com/paulovenoy"><b>Paulo Venoy</b></a> · Venoy Studio</sub>
 </div>
-
